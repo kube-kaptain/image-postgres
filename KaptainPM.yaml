@@ -1,0 +1,25 @@
+apiVersion: kaptain.org/1.39
+kind: docker-build-retag
+
+spec:
+  global:
+    release:
+      versioning:
+        maxParts: '3'
+        strategy: file-pattern-match
+        patternType: custom
+        source:
+          subPath: kaptainpm/final
+          fileName: KaptainPM.yaml
+          pattern: '^[[:space:]]*sourceTag:[[:space:]]*[''"]?([0-9]+\.[0-9]+)-trixie@sha256:[0-9a-f]{64}[''"]?$'
+          prefixParts: '2'
+  main:
+    docker:
+      platform: linux/amd64,linux/arm64
+      retag:
+        sourceRegistry: docker.io
+        sourceNamespace: library
+        sourceImageName: postgres
+        sourceTag: '18.7-trixie@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc'
+    hooks:
+      postDockerTests: .github/bin/test-docker-image.bash
